@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/app.js": {
+      "includeFiles": "{bugs.json,site.json}",
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/app?__path=/$1" }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "dogfood-nodeploy/**": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "oxyqa-dogfood-target",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Small login + checkout store with switchable bugs, used to dogfood OxyQA end to end on Vercel preview deploys.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
