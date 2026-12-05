@@ -3,11 +3,12 @@
 A tiny store — sign in, then check out — with switchable bugs. It is the
 contents of the private test repo (e.g. `OxyQA/oxyqa-dogfood`) that the Phase 1
 dogfood gate (`pnpm dogfood:gate` in the OxyQA repo, ROADMAP `WP-1.7`) drives
-end to end: real PRs, real Vercel preview deploys, the real staging GitHub App,
+end to end: real PRs, real per-PR preview deploys, the real staging GitHub App,
 real sandboxes and model calls.
 
 It mirrors the offline runner fixture (`packages/runner/test/fixtures/demo-app`)
-but deploys to Vercel with no build step: one Node.js function
+and runs with no build step: locally and in the preview workflow via
+`node server.js`, or on Vercel through one Node.js function
 (`api/app.js`) serves every route via the rewrite in `vercel.json`, and the
 logic lives in `lib/app.js` with zero dependencies.
 
@@ -55,12 +56,15 @@ git remote add origin git@github.com:OxyQA/oxyqa-dogfood.git && git push -u orig
 git subtree push --prefix dogfood/target-app git@github.com:OxyQA/oxyqa-dogfood.git main
 ```
 
-Then import the repo in Vercel (framework preset **Other**, no build command,
-no output directory). Vercel's GitHub integration posts a `deployment_status`
-with the preview URL (`environment_url`) for every PR push, which is what
-triggers OxyQA. Branches named `dogfood-nodeploy/**` are excluded from preview
-deploys (`vercel.json` → `git.deploymentEnabled`); the gate uses that prefix for
-its synthetic private-address deployment.
+Previews come from `.github/workflows/preview.yml`: on every PR push it runs
+`node server.js` in the Actions runner, exposes it through a Cloudflare quick
+tunnel, and posts a GitHub deployment (`Preview`) with the tunnel URL as
+`environment_url` — the event that triggers OxyQA. It stays up until the PR is
+closed. Branches named `dogfood-nodeploy/**` get no preview; the gate uses that
+prefix for its synthetic private-address deployment.
+
+Vercel also works (`vercel.json` is ready; an org-owned repo needs Vercel Pro).
+If you switch, delete the preview workflow so PRs don't get two previews.
 
 `.oxyqa/config.yml` turns live execution on; `.oxyqa/context.md` tells the
 planner which flow every plan must cover.
@@ -75,4 +79,4 @@ node --test test/*.test.js
 ```
 
 The tests start the app on an ephemeral port on `127.0.0.1` and check the clean
-flow plus every bug switch; they need no network and no Vercel.
+flow plus every bug switch; they need no network.

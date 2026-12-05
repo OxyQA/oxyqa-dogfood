@@ -6,7 +6,7 @@ focusAreas:
 commentStyle: grouped
 execution:
   enabled: true
-  # Vercel previews arrive as deployment_status events with environment "Preview".
+  # Previews (the preview workflow, or Vercel) arrive as deployment_status events with environment "Preview".
   waitForPreview: true
   previewEnvironments: []
   maxDurationSec: 240
