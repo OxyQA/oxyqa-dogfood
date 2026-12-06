@@ -10,5 +10,8 @@ flow end to end, whatever the diff touches:
 3. Expect "Order confirmed: #<number> — total $25.00" in the status line within
    a few seconds, with no errors on the page.
 
-`bugs.json` switches intentional bugs on; any `true` value in it is a bug the
-tests should catch.
+`bugs.json` is a repo-only switch file that turns intentional bugs on; any
+`true` value in it is a bug the tests should catch. The app does **not** serve
+it (requesting it returns 404), so never open or inspect it in a test. Its
+effects only show up in the running app — through the login and checkout flows
+above and the rest of the UI — and that is what tests should exercise.
