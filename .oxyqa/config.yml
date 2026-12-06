@@ -2,7 +2,7 @@
 maxCases: 3
 focusAreas:
   - sign in with the demo account
-  - checkout: place an order and see the confirmation
+  - "checkout: place an order and see the confirmation"
 commentStyle: grouped
 execution:
   enabled: true
