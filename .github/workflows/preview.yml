@@ -60,15 +60,31 @@ jobs:
           echo "${CLOUDFLARED_SHA256}  cloudflared" | sha256sum -c -
           chmod +x cloudflared
 
+      # Quick-tunnel provisioning is rate-limited ("quick tunnel provisioning
+      # failed with status 429"): retry up to 3 times, 15/30/60 s apart.
       - name: Open the tunnel
         id: tunnel
         run: |
-          nohup ./cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" > tunnel.log 2>&1 &
           url=""
-          for i in $(seq 1 60); do
-            url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -n1 || true)
+          for attempt in 1 2 3 4; do
+            nohup ./cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" > tunnel.log 2>&1 &
+            pid=$!
+            rate_limited=""
+            for i in $(seq 1 60); do
+              url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -n1 || true)
+              [ -n "$url" ] && break
+              if grep -qiE 'provisioning failed|status 429|Too Many Requests' tunnel.log; then rate_limited=1; break; fi
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 1
+            done
             [ -n "$url" ] && break
-            sleep 1
+            cat tunnel.log
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            if [ -z "$rate_limited" ] || [ "$attempt" -eq 4 ]; then break; fi
+            delay=$(( 15 * 2 ** (attempt - 1) ))
+            echo "::warning::quick tunnel provisioning failed (attempt $attempt); retrying in ${delay}s"
+            sleep "$delay"
           done
           if [ -z "$url" ]; then echo "::error::tunnel URL not found"; cat tunnel.log; exit 1; fi
           # The hostname can take a few seconds to resolve publicly.
