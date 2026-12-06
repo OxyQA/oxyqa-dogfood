@@ -3,6 +3,6 @@
   "brokenButton": false,
   "orderApiError": false,
   "uncaughtConsoleError": false,
-  "privateRedirect": false,
+  "privateRedirect": true,
   "slowStep": false
 }
