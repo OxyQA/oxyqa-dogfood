@@ -1,7 +1,7 @@
 # OxyQA settings for the dogfood test repo (see the OxyQA repo's docs/DOGFOOD.md).
 maxCases: 3
 focusAreas:
-  - sign in with the demo account
+  - "checkout as an already signed-in user"
   - "checkout: place an order and see the confirmation"
 commentStyle: grouped
 execution:

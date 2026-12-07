@@ -1,0 +1,11 @@
+# Staging validation (WP-2.1): OxyQA signs in once per run with repo secrets.
+login:
+  url: /login
+  steps:
+    - fill: { label: Email, secret: TEST_USER_EMAIL }
+    - fill: { label: Password, secret: TEST_USER_PASSWORD }
+    - click: { role: button, name: Sign in }
+  success:
+    url: /checkout
+    visible: { text: Signed in as }
+  timeoutSec: 30
