@@ -1,6 +1,6 @@
 {
   "_comment": "Bug switches for the OxyQA dogfood gate. A PR flips exactly one line to true. See README.md.",
-  "brokenButton": false,
+  "brokenButton": true,
   "orderApiError": false,
   "uncaughtConsoleError": false,
   "privateRedirect": false,
