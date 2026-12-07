@@ -12,3 +12,7 @@ execution:
   maxDurationSec: 240
   driver: playwright-hybrid
   failCheckOnError: false
+  visual:
+    routes:
+      - /
+      - /login
