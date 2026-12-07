@@ -33,6 +33,12 @@ Every bug is one line; a PR turns one on by changing `false` to `true`.
 | `uncaughtConsoleError` | Every page throws an uncaught error on load | `failure` with screenshot/trace |
 | `privateRedirect` | Signing in redirects to `http://192.0.2.1/` instead of `/checkout` | SSRF guard stops the case → `neutral` ("disallowed address") |
 | `slowStep` | **Place order** freezes the page for 75 s (past the 60 s idle window) | run stopped as idle → `neutral` |
+| `checkoutNeverReady` | **Place order** stays disabled behind a "Checking stock…" status that never finishes — no error, no failed request | the agent can't complete the order and has no evidence of a bug → that case `inconclusive` ("Couldn't verify"), check `neutral` |
+
+`checkoutNeverReady` exists to exercise OxyQA's `inconclusive` outcome live:
+the page shows nothing a test could cite as a defect (no page error, no 4xx/5xx,
+no failed check of text that should be there), it just never lets the order
+through. The right verdict is "couldn't verify", never "failed".
 
 `192.0.2.1` is TEST-NET-1 (RFC 5737): reserved for documentation and never
 routed, so even a browser that follows the redirect reaches nothing. The freeze
