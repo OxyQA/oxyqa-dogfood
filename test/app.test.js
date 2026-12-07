@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
-  BUG_NAMES, DEMO_USER, NEVER_READY_STATUS, PRIVATE_REDIRECT_TARGET, SLOW_STEP_MS, UNCAUGHT_ERROR_MESSAGE,
+  BUG_NAMES, DEMO_USER, HUMAN_CHECK_LABEL, HUMAN_CHECK_NOTE, PRIVATE_REDIRECT_TARGET, SLOW_STEP_MS, UNCAUGHT_ERROR_MESSAGE,
   loadAppConfig, parseBugs, parseSite, requestPath,
 } from "../lib/app.js";
 import { startServer } from "../server.js";
@@ -183,16 +183,18 @@ describe("bug switches", () => {
     });
   });
 
-  it("checkoutNeverReady: Place order stays disabled behind a stock check that never ends — no error anywhere", async () => {
-    await withApp({ checkoutNeverReady: true }, async (base) => {
+  it("humanVerification: Place order is gated behind an \"I'm not a robot\" check nothing automated can pass — no error anywhere", async () => {
+    await withApp({ humanVerification: true }, async (base) => {
       const { cookie } = await login(base);
       const res = await fetch(`${base}/checkout`, { headers: { cookie } });
       assert.equal(res.status, 200);
       const html = await res.text();
-      assert.match(html, /<button type="button" id="place-order" disabled aria-busy="true">Place order<\/button>/);
-      assert.ok(html.includes(NEVER_READY_STATUS));
-      // Nothing that would count as evidence of a defect: no thrown error, no failing request, no timer that ever enables it.
-      assert.doesNotMatch(html, /throw new Error|setTimeout|setInterval|removeAttribute/);
+      assert.match(html, /<section aria-label="Human verification" id="human-check">/);
+      assert.ok(html.includes(HUMAN_CHECK_NOTE.replace("'", "&#39;")));
+      assert.ok(html.includes(HUMAN_CHECK_LABEL.replace("'", "&#39;")));
+      assert.match(html, /<button type="button" id="place-order" disabled aria-describedby="human-check-note">Place order<\/button>/);
+      // Nothing that would count as evidence of a defect, and nothing ever enables the button.
+      assert.doesNotMatch(html, /throw new Error|setTimeout|setInterval|removeAttribute|disabled\s*=\s*false|fetch\('\/api\/verify/);
       // The rest of the app is untouched: sign-in works and the order API itself is healthy.
       assert.equal((await placeOrder(base, cookie)).status, 201);
     });
@@ -200,6 +202,7 @@ describe("bug switches", () => {
       const { cookie } = await login(base);
       const html = await (await fetch(`${base}/checkout`, { headers: { cookie } })).text();
       assert.match(html, /<button type="button" id="place-order">Place order<\/button>/, "off by default");
+      assert.doesNotMatch(html, /human-check/);
     });
   });
 });

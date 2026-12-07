@@ -5,5 +5,5 @@
   "uncaughtConsoleError": false,
   "privateRedirect": false,
   "slowStep": false,
-  "checkoutNeverReady": false
+  "humanVerification": false
 }
