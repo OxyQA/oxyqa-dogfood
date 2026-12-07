@@ -1,4 +1,4 @@
 {
-  "tagline": "Welcome to the OxyQA dogfood store.",
+  "tagline": "Staging validation: CLI cloud mode",
   "run": "baseline"
 }
