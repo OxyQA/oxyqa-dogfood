@@ -5,5 +5,5 @@
   "uncaughtConsoleError": false,
   "privateRedirect": false,
   "slowStep": false,
-  "humanVerification": false
+  "humanVerification": true
 }
