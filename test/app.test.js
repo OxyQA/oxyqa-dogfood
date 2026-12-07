@@ -206,3 +206,28 @@ describe("bug switches", () => {
     });
   });
 });
+
+describe("discount codes", () => {
+  it("applies a known code and rejects an unknown one", async () => {
+    await withApp({}, async (base) => {
+      const { cookie } = await login(base);
+      const apply = (code) => fetch(`${base}/api/discounts`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ code }) });
+      const ok = await apply("save10");
+      assert.equal(ok.status, 200);
+      assert.deepEqual(await ok.json(), { code: "SAVE10", percent: 10 });
+      const bad = await apply("NOTACODE");
+      assert.equal(bad.status, 404);
+      assert.equal((await bad.json()).error, "That code isn't valid");
+    });
+  });
+
+  it("shows the discount field and total on checkout", async () => {
+    await withApp({}, async (base) => {
+      const { cookie } = await login(base);
+      const html = await (await fetch(`${base}/checkout`, { headers: { cookie } })).text();
+      assert.match(html, /<label for="discount-code">Discount code<\/label>/);
+      assert.match(html, />Apply<\/button>/);
+      assert.match(html, /Total: \$25\.00/);
+    });
+  });
+});
