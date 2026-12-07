@@ -4,5 +4,5 @@
   "orderApiError": false,
   "uncaughtConsoleError": false,
   "privateRedirect": false,
-  "slowStep": false
+  "slowStep": true
 }
