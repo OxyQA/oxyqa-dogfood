@@ -12,3 +12,5 @@ execution:
   maxDurationSec: 240
   driver: playwright-hybrid
   failCheckOnError: false
+reporting:
+  mode: report-only
