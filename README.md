@@ -93,3 +93,5 @@ node --test test/*.test.js
 
 The tests start the app on an ephemeral port on `127.0.0.1` and check the clean
 flow plus every bug switch; they need no network.
+
+<!-- staging proof for OxyQA/oxyqa#221: ready -> draft -> ready with no new commit -->
