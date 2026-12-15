@@ -1,8 +1,5 @@
 # OxyQA settings for the dogfood test repo (see the OxyQA repo's docs/DOGFOOD.md).
-maxCases: 3
-focusAreas:
-  - sign in with the demo account
-  - "checkout: place an order and see the confirmation"
+maxCases: 8
 commentStyle: grouped
 execution:
   enabled: true
