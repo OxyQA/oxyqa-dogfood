@@ -5,7 +5,7 @@ focusAreas:
   - "checkout: place an order and see the confirmation"
 commentStyle: grouped
 execution:
-  enabled: true
+  # No `enabled` here: live checks follow the Setup page's preview confirmation (OxyQA #197 staging check).
   # Previews (the preview workflow, or Vercel) arrive as deployment_status events with environment "Preview".
   waitForPreview: true
   previewEnvironments: []
