@@ -1,4 +1,4 @@
 {
-  "tagline": "Welcome to the OxyQA dogfood store.",
-  "run": "baseline"
+  "tagline": "Welcome to the OxyQA dogfood store: fresh picks every week.",
+  "run": "before-1806"
 }
